@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest a practical improvement for players or contributors.
+title: "[Idea]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would this improve?
+      description: Describe the player or contributor problem first.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your proposal
+      description: Explain the desired behavior and any alternatives you considered.
+    validations:
+      required: true
+  - type: textarea
+    id: help
+    attributes:
+      label: How could you help test it?
+      description: Optional device, controller, multiplayer or accessibility context.

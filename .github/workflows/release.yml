@@ -1,0 +1,65 @@
+name: Release
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (for example v0.1 or v0.2.0)
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  publish-release:
+    name: Verify and publish latest release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install .NET SDKs
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: |
+            9.0.x
+            10.0.x
+      - name: Verify source boundary and shared protocol
+        run: |
+          python3 tools/CheckSourceBoundaryTests.py
+          python3 tools/Check-SourceBoundary.py
+          cmp relay/Protocol/GameSessionTransport.cs src/OpenRailed.Runtime/Compatibility/GameSessionTransport.cs
+          cmp relay/Protocol/NetworkPolicy.cs src/OpenRailed.Core/Networking/NetworkPolicy.cs
+      - name: Run loader and transport tests
+        run: dotnet test tests/OpenRailed.Loader.Tests/OpenRailed.Loader.Tests.csproj --configuration Release --verbosity minimal
+      - name: Run relay WebSocket regression tests
+        run: dotnet test tests/OpenRailed.Relay.Tests/OpenRailed.Relay.Tests.csproj --configuration Release --verbosity minimal
+      - name: Build inspection tools
+        run: dotnet build tools/OpenRailed.AssemblyTools/OpenRailed.AssemblyTools.csproj --configuration Release --verbosity minimal
+      - name: Publish independent relay
+        run: dotnet publish relay/OpenRailed.Relay.csproj --configuration Release --output "$RUNNER_TEMP/openrailed-relay" -p:UseAppHost=false --verbosity minimal
+      - name: Create or promote latest GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          if [ -z "$TAG" ]; then
+            echo "Release tag is required."
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --draft=false --prerelease=false --latest
+          else
+            gh release create "$TAG" --title "OpenRailed $TAG" --generate-notes --latest
+          fi

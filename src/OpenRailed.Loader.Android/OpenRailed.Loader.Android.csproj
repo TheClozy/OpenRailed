@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0-android</TargetFramework>
+    <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <ApplicationId>com.openrailed.loader</ApplicationId>
+    <ApplicationTitle>OpenRailed</ApplicationTitle>
+    <ApplicationVersion>14</ApplicationVersion>
+    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AndroidLinkMode>None</AndroidLinkMode>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <AndroidUseInterpreter>false</AndroidUseInterpreter>
+    <AndroidUseAssemblyStore>false</AndroidUseAssemblyStore>
+    <AndroidEnableAssemblyCompression>false</AndroidEnableAssemblyCompression>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <GameApiAssemblyPath Condition="'$(GameApiAssemblyPath)' == ''">../../artifacts/loader-private/ApiReference/UnrailedPC.dll</GameApiAssemblyPath>
+    <FmodSdkDirectory Condition="'$(FmodSdkDirectory)' == ''">../../native/fmod</FmodSdkDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../OpenRailed.GameAdapter/OpenRailed.GameAdapter.csproj" />
+    <Compile Remove="ExternalRuntimePackage.cs" />
+    <AndroidAsset Include="../../artifacts/loader-private/CompilerReferences.zip" LogicalName="CompilerReferences.zip" />
+    <AndroidAsset Include="Resources/drawable/openrailed_icon.png" LogicalName="OpenRailedIcon.png" />
+    <AndroidAsset Include="../../third_party/licenses/*" LogicalName="licenses/%(Filename)%(Extension)" />
+    <AndroidAsset Include="../../third_party/octicons/LICENSE" LogicalName="licenses/Octicons.txt" />
+    <Reference Include="UnrailedPC">
+      <HintPath>$(GameApiAssemblyPath)</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <PackageReference Include="FNA.NET" Version="2.2.11.2602" />
+    <Compile Include="../OpenRailed.Mobile/*.cs" Exclude="../OpenRailed.Mobile/LauncherActivity.cs" Link="Mobile/%(Filename)%(Extension)" />
+    <Compile Include="../OpenRailed.Core/Input/*.cs" Link="Input/%(Filename)%(Extension)" />
+    <AndroidNativeLibrary Include="$(FmodSdkDirectory)/api/core/lib/arm64-v8a/libfmod.so" Abi="arm64-v8a" />
+    <AndroidNativeLibrary Include="$(FmodSdkDirectory)/api/studio/lib/arm64-v8a/libfmodstudio.so" Abi="arm64-v8a" />
+    <AndroidJavaLibrary Include="$(FmodSdkDirectory)/api/core/lib/fmod.jar" />
+    <ProguardConfiguration Include="../OpenRailed.Mobile/Proguard.cfg" />
+  </ItemGroup>
+  <Target Name="ExcludeExternalGameImplementation" AfterTargets="_PrepareBuildApk" BeforeTargets="_BuildApkEmbed;_BuildApkFastDev">
+    <ItemGroup>
+      <_ExternalGameAssemblies Include="@(_ShrunkUserAssemblies);@(_ResolvedUserAssemblies);@(_ShrunkFrameworkAssemblies)" Condition="'%(Filename)' == 'UnrailedPC' or '%(Filename)' == 'UnrailedCrashDumper' or '%(Filename)' == 'Newtonsoft.Json' or $([System.String]::Copy('%(Filename)').StartsWith('K4os.'))" />
+      <_ShrunkUserAssemblies Remove="@(_ExternalGameAssemblies)" />
+      <_ResolvedUserAssemblies Remove="@(_ExternalGameAssemblies)" />
+      <_ShrunkFrameworkAssemblies Remove="@(_ExternalGameAssemblies)" />
+      <_DesktopNativeAssets Include="@(ReferenceCopyLocalPaths);@(RuntimeCopyLocalItems);@(NativeCopyLocalItems);@(FrameworkNativeLibrary);@(_AdditionalNativeLibraryReferences);@(AndroidNativeLibrary)" Condition="$([System.String]::Copy('%(FullPath)').Replace('\','/').Contains('/runtimes/linux-')) or $([System.String]::Copy('%(FullPath)').Replace('\','/').Contains('/runtimes/osx')) or $([System.String]::Copy('%(FullPath)').Replace('\','/').Contains('/runtimes/win-'))" />
+      <ReferenceCopyLocalPaths Remove="@(_DesktopNativeAssets)" />
+      <RuntimeCopyLocalItems Remove="@(_DesktopNativeAssets)" />
+      <NativeCopyLocalItems Remove="@(_DesktopNativeAssets)" />
+      <FrameworkNativeLibrary Remove="@(_DesktopNativeAssets)" />
+      <_AdditionalNativeLibraryReferences Remove="@(_DesktopNativeAssets)" />
+      <AndroidNativeLibrary Remove="@(_DesktopNativeAssets)" />
+    </ItemGroup>
+  </Target>
+</Project>

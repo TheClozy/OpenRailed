@@ -1,0 +1,23 @@
+name: Android private-input build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    if: vars.PRIVATE_ANDROID_RUNNER_ENABLED == 'true'
+    runs-on: [self-hosted, Windows, openrailed-android]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate private runner inputs
+        shell: pwsh
+        env:
+          GAME_INSTALLATION: ${{ vars.PRIVATE_GAME_INSTALLATION }}
+          FMOD_SDK: ${{ vars.PRIVATE_FMOD_SDK }}
+        run: |
+          if (!(Test-Path -LiteralPath $env:GAME_INSTALLATION -PathType Container)) { throw 'Configure the private game installation on this runner.' }
+          if (!(Test-Path -LiteralPath $env:FMOD_SDK -PathType Container)) { throw 'Configure the licensed FMOD SDK on this runner.' }
+          ./tools/Build-LoaderTest.ps1 -InstallationDirectory $env:GAME_INSTALLATION -FmodSdkDirectory $env:FMOD_SDK

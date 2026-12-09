@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directories:
+      - /src/OpenRailed.GameAdapter
+      - /src/OpenRailed.Loader.Android
+      - /tests/OpenRailed.Loader.Tests
+      - /tests/OpenRailed.Relay.Tests
+      - /relay
+      - /tools/Unrailed.AssemblyTools
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /relay
+    schedule:
+      interval: weekly

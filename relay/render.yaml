@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: openrailed-relay
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: ASPNETCORE_HTTP_PORTS
+        value: "10000"
+      - key: RelayLimits__MaxConnections
+        value: "64"
+      - key: RelayLimits__MaxPerAddress
+        value: "64"

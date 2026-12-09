@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "default": "wss://openrailed-relay.onrender.com/session",
+  "servers": [
+    {
+      "name": "OpenRailed Public Relay (EU)",
+      "url": "wss://openrailed-relay.onrender.com/session"
+    }
+  ]
+}

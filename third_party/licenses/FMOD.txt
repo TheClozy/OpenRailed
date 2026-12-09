@@ -1,0 +1,13 @@
+FMOD Engine 2.00.02
+Copyright Firelight Technologies Pty Ltd.
+
+FMOD is a proprietary SDK supplied separately by the build owner. It is not covered by the OpenRailed Apache-2.0 license. Including this notice does not grant redistribution rights.
+
+Review the applicable SDK EULA and project licensing before distributing native libraries:
+https://www.fmod.com/licensing
+https://www.fmod.com/legal
+
+Audio Engine: FMOD Studio by Firelight Technologies Pty Ltd.
+
+The startup logo is the unmodified official white transparent FMOD mark from https://www.fmod.com/assets/FMOD_LOGOS.zip, displayed for SDK attribution. The FMOD name and mark belong to Firelight Technologies Pty Ltd. The project Apache-2.0 license does not cover this mark.
+Attribution requirements: https://www.fmod.com/attribution
