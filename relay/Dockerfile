@@ -6,7 +6,7 @@ COPY Program.cs RelayHub.cs RelayLimits.cs ./
 COPY Protocol ./Protocol
 RUN dotnet publish OpenRailed.Relay.csproj -c Release --no-restore -o /app -p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:446dbac5f41166b69462c29c109999b5bfc893993c4fe112cfe4a25e953272c5
+FROM mcr.microsoft.com/dotnet/aspnet:11.0@sha256:ec42ae2b180bd5ac1bb71d9aa746edacde13428a75ebc4d859917742a63edc30
 WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=10000
 COPY --from=build /app ./
