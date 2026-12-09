@@ -1,0 +1,8 @@
+**
+!OpenRailed.Relay.csproj
+!Program.cs
+!RelayHub.cs
+!Protocol/
+!Protocol/GameSessionTransport.cs
+!RelayLimits.cs
+!Protocol/NetworkPolicy.cs

@@ -1,0 +1,7 @@
+OpenRailed
+Copyright 2026 TheClozy and OpenRailed contributors
+
+The independently written OpenRailed project sources are licensed under Apache-2.0.
+Third-party components retain their own licenses and notices.
+This notice does not grant rights to the original game, its content, trademarks,
+or proprietary native SDKs. See THIRD_PARTY.md and docs/PROJECT_STATUS.md.

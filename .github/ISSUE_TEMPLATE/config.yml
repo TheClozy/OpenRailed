@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and shared setups
+    url: https://github.com/TheClozy/OpenRailed/discussions
+    about: Ask for help, compare devices and share useful settings.
+  - name: Installation guide
+    url: https://github.com/TheClozy/OpenRailed/blob/main/docs/INSTALLATION.md
+    about: Prepare your own installation ZIP and configure controls or multiplayer.

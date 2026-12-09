@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/OpenRailed.Runtime/Compatibility/LanTransport.cs" Link="LanTransport.cs" />
+    <Compile Include="../../src/OpenRailed.Runtime/Compatibility/GameSessionTransport.cs" Link="GameSessionTransport.cs" />
+    <Compile Include="../../src/OpenRailed.Runtime/Compatibility/WebSocketTransport.cs" Link="WebSocketTransport.cs" />
+    <Compile Include="../../src/OpenRailed.Runtime/Compatibility/SessionCodeInput.cs" Link="SessionCodeInput.cs" />
+    <ProjectReference Include="../../src/OpenRailed.GameAdapter/OpenRailed.GameAdapter.csproj" />
+    <Compile Include="../../src/OpenRailed.Mobile/ReplayOverlay.cs" Link="ReplayOverlay.cs" />
+    <PackageReference Include="FNA.NET" Version="2.2.11.2602" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+</Project>
