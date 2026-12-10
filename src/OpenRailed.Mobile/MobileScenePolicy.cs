@@ -7,6 +7,7 @@ internal static class MobileScenePolicy
     private static readonly FieldInfo? TutorialHelp = typeof(L.Lx).GetField("bAu", BindingFlags.Instance | BindingFlags.NonPublic);
     private static readonly FieldInfo? EmojiOffset = typeof(M.Mx).GetField("Cfo", BindingFlags.Instance | BindingFlags.NonPublic);
     private static readonly FieldInfo? DialogContent = typeof(L.LK).GetField("BWd", BindingFlags.Instance | BindingFlags.NonPublic);
+    private static readonly PropertyInfo? TextFieldEditing = typeof(P.Pe).GetProperty("Property_aV_448CF9B1", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
 
     public static bool ShowPause(I.Ii? scene) => scene is L.Lv or L.Lx or L.LX or L.LV;
 
@@ -33,7 +34,19 @@ internal static class MobileScenePolicy
                     player.Property_BJ_CA5B091A.A(-1, player);
     }
 
-    public static bool ShowBack(I.Ii? scene) => scene is L.LK dialog ? dialog.BWA || HasBackHandler(dialog) : scene is L.Lt && FindBack() is not null;
+    public static bool IsEditingText(I.Ii? scene)
+    {
+        if (scene is not L.Lt) return false;
+        var worlds = H.HR.Property_A_E2B82E37?.Property_ak_C41551E4;
+        if (worlds is null) return false;
+        foreach (var world in worlds)
+            foreach (var menu in world.D<N.Nj>())
+                if (menu.Property_Bl_448CF9B1 && menu.w<P.Pe>().Any(field => TextFieldEditing?.GetValue(field) is true))
+                    return true;
+        return false;
+    }
+
+    public static bool ShowBack(I.Ii? scene) => scene is L.LK dialog ? dialog.BWA || HasBackHandler(dialog) : IsEditingText(scene) || (scene is L.Lt && FindBack() is not null);
 
     private static bool HasBackHandler(L.LK dialog)
     {
@@ -74,6 +87,7 @@ internal static class MobileScenePolicy
     public static bool NavigateBack(I.Ii? scene, Microsoft.Xna.Framework.GameTime time)
     {
         if (scene is L.LV replay) { MobileReplayBridge.OpenMenu(replay); return true; }
+        if (IsEditingText(scene)) return false;
         if (scene is not L.Lt || FindBack() is not { } target) return false;
         var world = target.World.c<N.NV>();
         var player = target.World.D<P.PK>().FirstOrDefault(item => item.Property_BK_448CF9B1);

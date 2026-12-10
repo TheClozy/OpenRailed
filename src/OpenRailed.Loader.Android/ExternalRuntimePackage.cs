@@ -9,7 +9,7 @@ public sealed record RuntimeManifest(int Schema, string AdapterVersion, RuntimeF
 
 public static class ExternalRuntimePackage
 {
-    public const string AdapterVersion = "mobile-runtime-v11";
+    public const string AdapterVersion = "mobile-runtime-v12";
     private static readonly HashSet<string> AllowedFiles = new(StringComparer.Ordinal)
     {
         "UnrailedPC.dll", "Newtonsoft.Json.dll", "UnrailedCrashDumper.exe",

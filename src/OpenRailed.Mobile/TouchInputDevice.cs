@@ -94,12 +94,12 @@ internal sealed class TouchInputDevice : iZ, IDisposable
         var movement = new Vector2(direction.X, -direction.Y);
         var buttons = iz.Button.None;
         if (controls.IsInteractHeld) buttons |= iz.Button.MainAction | iz.Button.MenuAccept | iz.Button.Join | iz.Button.PingAccept;
-        if (controls.ShowBackButton && controls.BackButton.IsPressed) buttons |= iz.Button.MenuBack;
+        if (controls.ShowBackButton && controls.BackButton.IsPressed) buttons |= iz.Button.MenuBack | iz.Button.TextInputBack;
         if (controls.DashButton.IsPressed) buttons |= controls.MenuMode ? iz.Button.GameDown | iz.Button.MenuDown : iz.Button.Dash | iz.Button.PingCancel;
         if (controls.ShowPauseButton && controls.PauseButton.IsPressed) buttons |= iz.Button.Menu;
         if (pendingBack)
         {
-            buttons |= controls.ShowPauseButton ? iz.Button.Menu : iz.Button.MenuBack;
+            buttons |= controls.ShowPauseButton ? iz.Button.Menu : iz.Button.MenuBack | iz.Button.TextInputBack;
             pendingBack = false;
         }
         if (movement.X < -0.08f) buttons |= iz.Button.GameLeft | iz.Button.MenuLeft | iz.Button.PingLeft;

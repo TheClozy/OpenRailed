@@ -14,6 +14,80 @@ internal static class RuntimeSyntaxAdapter
             field.Type = Helper("NativeSessionField");
             repairs++;
         }
+        foreach (var method in tree.Descendants.OfType<MethodDeclaration>().Where(method => method.Parent is TypeDeclaration { Name: "pa" }
+            && method.Name == "a" && method.Parameters.Count == 2))
+        {
+            var block = method.Body.Statements.OfType<IfElseStatement>().FirstOrDefault()?.TrueStatement as BlockStatement;
+            if (block is null) continue;
+            var playerParam = method.Parameters.ElementAt(1).Name;
+            block.Statements.Add(new ExpressionStatement(new InvocationExpression(
+                new MemberReferenceExpression(new TypeReferenceExpression(Helper("NativeSeedInput")), "Begin"),
+                new ThisReferenceExpression(),
+                new IdentifierExpression(playerParam),
+                new MemberReferenceExpression(new BaseReferenceExpression(), "Property_aV_448CF9B1"))));
+            repairs++;
+        }
+        foreach (var method in tree.Descendants.OfType<MethodDeclaration>().Where(method => method.Parent is TypeDeclaration { Name: "pa" }
+            && method.Name == "A" && method.Parameters.Count == 1 && method.Parameters.Single().Type.ToString() == "Io"))
+        {
+            var baseCall = method.Body.Statements.OfType<ExpressionStatement>().FirstOrDefault(statement =>
+                statement.Expression is InvocationExpression { Target: MemberReferenceExpression { Target: BaseReferenceExpression, MemberName: "A" } });
+            if (baseCall is null) continue;
+            var contextParam = method.Parameters.Single().Name;
+            var updateCall = new ExpressionStatement(new InvocationExpression(
+                new MemberReferenceExpression(new TypeReferenceExpression(Helper("NativeSeedInput")), "Update"),
+                new ThisReferenceExpression(),
+                new MemberReferenceExpression(new BaseReferenceExpression(), "Property_aV_448CF9B1"),
+                new LambdaExpression
+                {
+                    Parameters = { new ParameterDeclaration { Name = "value" } },
+                    Body = new InvocationExpression(new MemberReferenceExpression(new BaseReferenceExpression(), "A"), new IdentifierExpression(contextParam), new IdentifierExpression("value"))
+                },
+                new LambdaExpression
+                {
+                    Body = new InvocationExpression(new MemberReferenceExpression(new BaseReferenceExpression(), "G"), new IdentifierExpression(contextParam))
+                },
+                new LambdaExpression
+                {
+                    Parameters = { new ParameterDeclaration { Name = "cancel" } },
+                    Body = new InvocationExpression(new MemberReferenceExpression(new BaseReferenceExpression(), "a"), new IdentifierExpression(contextParam), new IdentifierExpression("cancel"))
+                }));
+            var syncCall = new ExpressionStatement(new InvocationExpression(
+                new MemberReferenceExpression(new TypeReferenceExpression(Helper("NativeSeedInput")), "Sync"),
+                new ThisReferenceExpression(),
+                new MemberReferenceExpression(new BaseReferenceExpression(), "Property_aV_448CF9B1")));
+            method.Body.Statements.InsertBefore(baseCall, updateCall);
+            method.Body.Statements.InsertAfter(baseCall, syncCall);
+            repairs += 2;
+        }
+        foreach (var method in tree.Descendants.OfType<MethodDeclaration>().Where(method => method.Parent is TypeDeclaration { Name: "pa" }
+            && method.Name == "aT" && method.Parameters.Count == 0))
+        {
+            method.Body.Statements.InsertBefore(method.Body.Statements.First(), new ExpressionStatement(new InvocationExpression(
+                new MemberReferenceExpression(new TypeReferenceExpression(Helper("NativeSeedInput")), "Stop"),
+                new ThisReferenceExpression())));
+            repairs++;
+        }
+        foreach (var method in tree.Descendants.OfType<MethodDeclaration>().Where(method => method.Parent is TypeDeclaration { Name: "JR" }
+            && method.Name == "a" && method.Parameters.Count == 1 && method.Parameters.Single().Type.ToString() == "ulong"))
+        {
+            var laVariables = new HashSet<string>(
+                method.Descendants.OfType<VariableDeclarationStatement>()
+                    .Where(declaration => declaration.Type.ToString().Contains("La<int>", StringComparison.Ordinal))
+                    .SelectMany(declaration => declaration.Variables.Select(variable => variable.Name)),
+                StringComparer.Ordinal);
+            if (laVariables.Count == 0) continue;
+            foreach (var invocation in method.Descendants.OfType<InvocationExpression>())
+            {
+                if (invocation.Arguments.Count == 2
+                    && invocation.Target is MemberReferenceExpression { MemberName: "A", Target: IdentifierExpression receiver } member
+                    && laVariables.Contains(receiver.Identifier))
+                {
+                    member.MemberName = "B";
+                    repairs++;
+                }
+            }
+        }
         foreach (var promotion in tree.Descendants.OfType<IfElseStatement>().Where(statement => statement.Ancestors.OfType<MethodDeclaration>().FirstOrDefault() is { Name: "ac", Parent: TypeDeclaration { Name: "OI" } }
             && statement.Descendants.OfType<ObjectCreateExpression>().Any(creation => creation.Type.ToString() is "Pf" or "global::P.Pf" && creation.Descendants.OfType<MemberReferenceExpression>().Any(reference => reference.MemberName == "Brw"))).ToArray())
         {

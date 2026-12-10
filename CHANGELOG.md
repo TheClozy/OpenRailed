@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2
+
+- Fix a 2v2 Versus host crash during map generation that returned the host to the launcher and disconnected clients in LAN/Online Versus matches.
+- Open the Android soft keyboard when pressing **USE** on the lobby seed field and restore game controls cleanly when the keyboard closes or **BACK** is pressed.
+- Bump the adapted runtime version to `mobile-runtime-v12` (re-import your Windows **Unrailed!** installation ZIP once after updating; saves and control profiles are preserved).
+
 ## Unreleased
 
 - Match touch-wheel expressions to the native game's current page and bot-command context.
